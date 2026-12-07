@@ -1,6 +1,6 @@
 # SIMON: Simple Interoperable Messages Over Network
 
-The SIMON Protocol maintainers
+Paul Canetti, Anindya Mondal, Justin Canetti, and Claude
 
 Draft, 27 October 2026. Describes SIMON 1 (wire `v:1`), as specified in `spec/protocol.md` [1]. Where this paper and the specification differ, the specification governs.
 
