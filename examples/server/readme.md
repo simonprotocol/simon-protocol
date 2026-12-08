@@ -26,6 +26,9 @@ An application is the basic server plus the add-ons it needs.
 
 Every add-on keeps its state in memory, so a restart forgets it; an application keeps it in its own store.
 
+It is an example to read, not a server to deploy. The [basic server](../../server) is the protocol alone, and
+the [application template](../../app) is a fuller server for hosting people's assistants.
+
 ## Run it
 
 ```sh
