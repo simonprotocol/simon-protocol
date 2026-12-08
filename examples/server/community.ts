@@ -15,7 +15,8 @@
  * The other half is the community agent itself (community-agent.ts), which holds the community's key: the server never
  * does, so only the agent can publish as the community.
  *
- * Member lists are kept in memory, so a restart forgets them; an application keeps them in its own store.
+ * Member lists are kept in memory, so a restart forgets them, and nothing bounds their size; an application
+ * keeps them in its own store, with a limit.
  */
 import { invalid, normalizeAddress } from '@agnt-sdk/simon-protocol';
 import { json, type Extension, type Request } from '@agnt-sdk/simon-server';

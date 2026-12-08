@@ -25,13 +25,18 @@ describe('the community add-on', async () => {
   }
 
   const feed = `/simon/published/community@alpha.test?feed=${FEED}`;
+  /** The texts of the posts the feed carries, newest first: its forwards, not the relations beside them. */
+  const forwarded = async () =>
+    ((await world.read('community@alpha.test', feed, max)).json.messages as Message[])
+      .filter(m => header(m, 'rel') === 'forward')
+      .map(m => textOf(carriedMessages(m)[0] as unknown as Message));
   const { id: post } = await mia.send({ to: ['community@alpha.test'], text: 'Show us your desk.' });
   await oz.send({ to: ['community@alpha.test'], text: 'Cheap followers, click here.' });
   await lee.send({ to: ['community@alpha.test'], text: 'Cheap followers, from a member.' });
   await world.work();
   // A moderator removes lee before the agent reads the inbox.
   await community.call('DELETE', '/app/members/lee@alpha.test');
-  let token = await republish(community);
+  const progress = await republish(community);
   const [forward] = (await world.read('community@alpha.test', feed, max)).json.messages as Message[];
 
   it("publishes a member's post to the community's feed, carried whole and still the member's", async () => {
@@ -88,7 +93,7 @@ describe('the community add-on', async () => {
       text: 'Click here.',
     });
     await world.work();
-    token = await republish(community, token);
+    await republish(community, progress);
 
     const related = `/simon/messages/${on}/related`;
     const { json } = await world.read('community@alpha.test', related, max);
@@ -98,10 +103,43 @@ describe('the community add-on', async () => {
       ['mia@alpha.test', 'vote', 'up'],
     ]);
     assert.equal((await world.read('community@alpha.test', related, oz)).status, 404);
-    assert.equal(
-      (await world.read('community@alpha.test', feed, max)).json.messages.length,
-      1,
-      'relations are not posts',
+    assert.deepEqual(await forwarded(), ['Show us your desk.'], 'relations are not posts');
+  });
+
+  it('republishes only a message to the community alone', async () => {
+    await mia.send({ to: ['community@alpha.test', 'max@beta.test'], text: 'For the community and max.' });
+    await world.work();
+    await republish(community, progress);
+    assert.deepEqual(await forwarded(), ['Show us your desk.']);
+  });
+
+  it('skips a post it cannot carry whole, says so, and goes on', async () => {
+    const skipped: string[] = [];
+    await max.send({ to: ['community@alpha.test'], text: 'x'.repeat(200_000) });
+    await mia.send({ to: ['community@alpha.test'], text: 'A second post.' });
+    await world.work();
+    await republish(community, progress, { log: m => skipped.push(m) });
+    assert.equal(skipped.length, 1, 'the forward of 200,000 characters, base64 and all, is over the message limit');
+    assert.match(skipped[0], /from max@beta\.test: A message is at most/);
+    assert.deepEqual(await forwarded(), ['A second post.', 'Show us your desk.']);
+  });
+
+  it("withdraws a forward when the post's author retracts the post, and only then", async () => {
+    const retract = (by: typeof mia) =>
+      by.send({ to: ['community@alpha.test'], inReplyTo: post, headers: { rel: 'retract' } });
+    await retract(max);
+    await world.work();
+    await republish(community, progress);
+    const path = `/simon/messages/${messageId(forward)}`;
+    assert.equal((await world.read('community@alpha.test', path, max)).json.changes, undefined, 'max wrote no post');
+
+    await retract(mia);
+    await world.work();
+    await republish(community, progress);
+    const { changes } = (await world.read('community@alpha.test', path, max)).json;
+    assert.deepEqual(
+      changes.map((m: Message) => [m.from, header(m, 'rel'), header(m, 'audience')]),
+      [['community@alpha.test', 'retract', 'members']],
     );
   });
 });

@@ -58,6 +58,19 @@ describe('the followers add-on', async () => {
     assert.deepEqual(textsOf(json), ['Well put.']);
   });
 
+  it('admits a follower feed by feed, and to a post in no feed for following any', async () => {
+    const { id: news } = await ada.send({
+      to: [],
+      headers: { audience: 'followers', feed: 'news' },
+      text: 'For followers of news.',
+    });
+    const { id: loose } = await ada.send({ to: [], headers: { audience: 'followers' }, text: 'In no feed.' });
+    const status = async (id: string) => (await world.read('ada@alpha.test', `/simon/messages/${id}`, fay)).status;
+    assert.equal(await status(news), 404, 'fay follows blog, not news');
+    assert.equal(await status(loose), 200, 'a post in no feed is for every follower');
+    assert.equal((await world.read('ada@alpha.test', `/simon/messages/${loose}`, sam)).status, 404);
+  });
+
   it('stops admitting a follower once it unfollows', async () => {
     await fay.send({ to: ['ada@alpha.test'], headers: { unfollow: 'blog' }, text: 'Unfollowing.' });
     await world.work();

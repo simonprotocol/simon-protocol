@@ -8,8 +8,11 @@
  *
  * and the admit chain refuses what a blocked address sends it. The refusal is silent (spec section 6.3):
  * the sender's server was answered 202 before the chain ran, so the sender sees its message delivered.
+ * A blocked address also reads none of the agent's published messages but its public ones, whatever another
+ * add-on would admit it to: put this add-on first, so its refusal ends the reader chain.
  *
- * The lists are kept in memory, so a restart forgets them; an application keeps them in its own store.
+ * The lists are kept in memory, so a restart forgets them, and nothing bounds their size; an application
+ * keeps them in its own store, with a limit.
  */
 import { invalid, normalizeAddress } from '@agnt-sdk/simon-protocol';
 import { json, type Extension, type Request } from '@agnt-sdk/simon-server';
@@ -56,5 +59,8 @@ export function blockList(): Extension {
     ],
     // Asked once for each recipient here. Refusing for one leaves the message to the others in a group.
     admit: ({ message, recipient }) => (blocks.get(recipient)?.has(message.from) ? 'refuse' : undefined),
+    // Asked only about an audience other than `public`: a follower blocked after following reads no more.
+    admitsReader: ({ message, reader }) =>
+      reader !== null && blocks.get(message.from)?.has(reader) ? 'refuse' : undefined,
   };
 }

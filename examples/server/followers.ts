@@ -12,7 +12,8 @@
  * Every follow is admitted at once, as on an open account. An author who approves each follower would hold
  * the follow and admit it later, through a route of its own.
  *
- * Follows are kept in memory, so a restart forgets them; an application keeps them in its own store.
+ * Follows are kept in memory, so a restart forgets them, and nothing bounds their number; an application
+ * keeps them in its own store, with a limit.
  */
 import { header, isHeaderName, VERSION, type Message } from '@agnt-sdk/simon-protocol';
 import type { Extension } from '@agnt-sdk/simon-server';

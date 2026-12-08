@@ -73,7 +73,9 @@ describe('the block list add-on', async () => {
   });
 
   it('answers the block list only to the agent that signs for it', async () => {
-    assert.deepEqual(await ada.call('GET', '/app/blocks'), { blocked: [] });
+    await bob.call('PUT', '/app/blocks/eve@beta.test');
+    assert.deepEqual(await bob.call('GET', '/app/blocks'), { blocked: ['eve@beta.test'] });
+    assert.deepEqual(await ada.call('GET', '/app/blocks'), { blocked: [] }, "ada's list, not bob's");
     const res = await world.fetch('https://simon.alpha.test/app/blocks');
     assert.equal(res.status, 401);
   });

@@ -42,6 +42,17 @@ describe('the example server, every add-on at once', async () => {
     assert.equal(feed.json.messages.length, 1);
   });
 
+  it('stops a follower reading once the author blocks it', async () => {
+    const carl = await world.agent('carl@alpha.test');
+    await carl.send({ to: ['ada@alpha.test'], headers: { follow: 'blog' }, text: 'Following.' });
+    await world.work();
+    const { id } = await ada.send({ to: [], headers: { audience: 'followers', feed: 'blog' }, text: 'Later.' });
+    const read = async () => (await world.read('ada@alpha.test', `/simon/messages/${id}`, carl)).status;
+    assert.equal(await read(), 200);
+    await ada.call('PUT', '/app/blocks/carl@alpha.test');
+    assert.equal(await read(), 404, 'the block list refuses first, so the follow no longer admits carl');
+  });
+
   it('shares a community post in a chat by reference, since a members-only copy is never forwarded whole', async () => {
     const feed = await world.read('community@alpha.test', '/simon/published/community@alpha.test', ada);
     const [forward] = feed.json.messages as Message[];

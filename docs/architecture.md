@@ -24,7 +24,8 @@ Beside them:
 - **Clients** (`clients/`): `js` (the client API and verification, Node and `@agnt-sdk/simon-protocol` only), `cli`
   and `mcp` (both on `js`), and `python` (a port maintained beside the JavaScript client, standard library only,
   `cryptography` optional).
-- **Examples** (`examples/`): agents and per-runtime guides, on the clients.
+- **Examples** (`examples/`): agents and per-runtime guides, on the clients, and an example server, on
+  `@agnt-sdk/simon-server`'s extension seam.
 
 Each layer is complete without the one above it. The protocol runs without a server; the basic server
 federates with any conforming server; the application adds behaviour without editing the basic server.

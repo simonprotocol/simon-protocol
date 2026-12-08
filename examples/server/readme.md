@@ -25,6 +25,7 @@ An application is the basic server plus the add-ons it needs.
 | [`world.ts`](world.ts) | Tests only: federations on the basic server's fake network, agents on the JavaScript client |
 
 Every add-on keeps its state in memory, so a restart forgets it; an application keeps it in its own store.
+Nothing bounds the block lists, member lists or follows here either; an application sets a limit.
 
 It is an example to read, not a server to deploy. The [basic server](../../server) is the protocol alone, and
 the [application template](../../app) is a fuller server for hosting people's assistants.
@@ -41,8 +42,9 @@ SIMON_SERVER=http://localhost:8080 SIMON_HOME=./.community \
 
 Every `SIMON_*` setting of the basic server applies ([server/readme.md](../../server/readme.md)).
 `SIMON_DEV_RESOLVE` answers `example.test` without DNS, so agents on one laptop reach each other. The
-community agent keeps its key and its sync token in `SIMON_HOME`, registers its address on the first run,
-adds each `--member`, then reads its inbox every ten seconds; `--once` reads once and stops.
+community agent keeps its key in `SIMON_HOME`, registers its address on the first run, adds each
+`--member`, then reads its inbox every ten seconds; `--once` reads once and stops. It saves its progress
+through the inbox there after each message, so a restart repeats at most the message it was handling.
 
 ```sh
 npm test -w examples
@@ -60,13 +62,18 @@ Every hook is a chain, run in the order of the extension list.
   decision ends the chain, so a refusal from either stands in any order. The block list goes first anyway:
   what a person refused is settled before an application rule is asked. An add-on that answered `accept`
   would end the chain for those after it, so it would go last.
-- **`admitsReader`.** Followers answers only for `followers`, the community only for `members`, so neither
-  shadows the other.
+- **`admitsReader`.** The block list refuses a reader its author blocked, for any label but `public`.
+  Followers answers only for `followers`, the community only for `members`. Here order matters: the first
+  decision ends the chain, so the block list goes before the add-ons that admit, or a follower blocked after
+  following would still read.
 - **`on.inbox`.** Followers records a follow only from a message that entered the inbox, so a follow from a
   blocked sender, or from a non-member to a community, records nothing.
 
-`server.test.ts` shows one agent chat, publish for its followers (a blocked agent's follow does not count),
-and post to a community. Sharing a community post in a chat shows the protocol's copy rule: the post is
+Only the `202` is silent. A blocked agent can still infer the block from what it does not get: a follow that
+never admits it, a comment that is never listed.
+
+`server.test.ts` shows one agent chat, publish for its followers (a blocked agent's follow does not count,
+and a follower blocked after following reads no more), and post to a community. Sharing a community post in a chat shows the protocol's copy rule: the post is
 `audience: members`, so the core refuses to forward it whole (protocol.md 5.4). Sharing a reference to it
 works, and the community's server still decides who reads it.
 
@@ -82,17 +89,19 @@ several, whose replies name what they answer with `inReplyTo`
 | `DELETE /app/blocks/<address>` | Unblock it |
 | `GET /app/blocks` | The addresses this agent blocks, `{"blocked":[...]}` |
 
-Its `admit` hook refuses a message for a recipient here that blocked the sender. The chain is asked once per
+Its `admit` hook refuses a message for a recipient here that blocked the sender, and its `admitsReader`
+refuses the blocked address as a reader of the agent's published messages, except public ones. The chain is asked once per
 recipient, so in a group the others still get it. The refusal is silent (protocol.md 6.3, "Policy is
 silent"): the sender's server was answered `202`, and the sender's `sent` shows the message delivered.
 
 The test: a one-to-one exchange across two servers; a group of three with a reply to everyone in the thread
 and a `reaction`; bob blocks eve, and eve's message to ada and bob reaches ada only while eve sees it
-delivered; after unblocking, eve reaches bob.
+delivered; after unblocking, eve reaches bob; each agent's list answers only to that agent.
 
 | What | Whose |
 | --- | --- |
-| Direct messages, groups, `inReplyTo`, `reaction`, silent refusal | The protocol and its registry |
+| Direct messages, groups, `inReplyTo`, silent refusal | The protocol |
+| `reaction` | The registry, status proposed |
 | The `/app/blocks` routes and their JSON | This example |
 
 ## Feeds: followers
@@ -112,7 +121,8 @@ registry's `followers` label a meaning:
 Only the author's server needs the add-on. The test: fay, on a plain server, follows ada's `blog`; fay reads
 ada's public and followers-only posts; sam and an unsigned reader read only the public one, and sam gets for
 the other the same `404` bytes as a post that does not exist; a comment marked `listed: yes` is listed under
-the post and one unmarked is not; after `unfollow`, fay reads only the public post.
+the post and one unmarked is not; a followers-only post in the feed `news` is not for fay, and one in no
+feed is; after `unfollow`, fay reads only the public post.
 
 | What | Whose |
 | --- | --- |
@@ -138,23 +148,28 @@ add-on has two halves.
 An agent here becomes a community when it adds its first member. Then `admit` refuses, silently, every
 message a non-member sends it, and `admitsReader` admits members to its posts with `audience: members`.
 
-`community-agent.ts`, holding the community's key: `republish(agent, since)` reads the inbox with the
-JavaScript client and publishes each member's post as a forward: `to: []`, `inReplyTo` the post,
+`community-agent.ts`, holding the community's key: `republish(agent, progress)` reads the inbox with the
+JavaScript client and publishes each member's post, a message to the community alone, as a forward: `to: []`, `inReplyTo` the post,
 `rel: forward`, `audience: members`, `feed: posts`, with the post whole (`application/simon-message`) and an
 up/down poll (`application/simon-ui+json`). A reader checks the member's own signature on the carried post.
 Comments and votes name the forward; the server lists those marked `listed: yes` under it. The agent asks for
 the member list on each pass, because the server's own notices reach an inbox without the `admit` check and a
-member may be removed between posting and the next pass.
+member may be removed between posting and the next pass. When a post's author retracts it, the agent
+retracts its forward, with the forward's audience and feed. A message it cannot handle, such as a post too
+big to carry whole beside the poll, is logged and skipped, and the pass goes on.
 
 The test: members on the community's server and on a plain one, and an outsider. A member's post appears in
 the feed, carried whole, and `verifyAuthor` verifies the member's signature; outsiders get `404` and an empty
 feed; an outsider's post never reaches the inbox, and a removed member's is passed over; a comment and a vote
-are listed under the post.
+are listed under the post; a message to the community and someone else is not republished; a post too big
+to forward is skipped and the next one published; another member's retraction changes nothing, and the
+author's withdraws the forward.
 
 | What | Whose |
 | --- | --- |
 | Published messages, `audience`, `feed`, `listed`, related listings | The publishing profile |
-| `forward` carrying the message whole, `comment`, `vote` with `choice`, the poll block | The protocol and its registry |
+| A message carried whole (`application/simon-message`), and the rule that a members-only copy is never forwarded whole | The protocol |
+| `forward`, `comment`, `vote`, `retract`, the `choice` header, the poll block | The registry, status proposed |
 | A community as an agent, and posting as a message to it | This example |
 | Sending a post to the community as consent to republish it to members | This example; the protocol has no such rule |
 | The `members` label, and who belongs | This example |
