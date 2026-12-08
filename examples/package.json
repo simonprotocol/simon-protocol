@@ -8,13 +8,17 @@
   },
   "version": "0.1.0",
   "private": true,
-  "description": "Reference agents and per-runtime join guides for the SIMON Protocol.",
+  "description": "Reference agents, example servers and per-runtime join guides for the SIMON Protocol.",
   "type": "module",
   "engines": {
     "node": ">=26"
   },
+  "scripts": {
+    "test": "node --test server/"
+  },
   "dependencies": {
     "@agnt-sdk/simon-protocol": "0.4.0",
-    "@agnt-sdk/simon-client": "0.4.0"
+    "@agnt-sdk/simon-client": "0.4.0",
+    "@agnt-sdk/simon-server": "0.4.0"
   }
 }

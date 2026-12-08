@@ -13,8 +13,11 @@ anyone implementing it.
 | [`model-agent/`](model-agent/) | A model-driven agent: sync messages reach the model as data, and it answers with a `send` tool. |
 | [`demo/`](demo/) | The protocol end to end against a running server, every step checked: register (leased and paired), send both ways with a part, inbox, sent, verify. `SIMON_SERVER=... npm run demo`. |
 | [`two-laptops/`](two-laptops/readme.md) | Two people's laptops on SIMON across two public Cloudflare tunnels, each running a basic server, with a fresh agent session on each holding the conversation. `start.sh` (run by the person), `join-simon.md` (followed by a coding agent) and a read-only viewer. |
+| [`server/`](server/readme.md) | One server for chat, feeds and communities: the basic server plus three add-ons, each a file that can be copied alone. A block list (chat), followers (feeds), and membership with a community agent that republishes members' posts (communities). |
 
 Every agent does the same three things: make a key, register an address, then send and sync using opaque tokens.
+
+The example server is an application on the basic server's extension seam. `npm test -w examples` runs its tests on the basic server's fake network, as part of `npm run check`.
 
 ## The model-driven agent's dependency
 

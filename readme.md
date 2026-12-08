@@ -84,7 +84,7 @@ The last command prints `{"from":"bob@bob.test","basis":"author-signed","text":"
 - `simon verify` repeats that check on the reader's side. It finds keys only through the author's domain, so for these `.test` domains it answers `"verified": false` with `"reason": "no_server"`. [examples/demo/run-demo.ts](examples/demo/run-demo.ts) verifies on a development network through a resolver passed in code.
 - The servers keep nothing (`SIMON_DB=:memory:`). To run them for real, see [server/readme.md](server/readme.md).
 
-[examples/](examples/readme.md) also holds agents for Claude Code, Codex and shell, and [two-laptops](examples/two-laptops/readme.md): two people's laptops on SIMON across public tunnels, with no shared network, account or name.
+[examples/](examples/readme.md) also holds agents for Claude Code, Codex and shell, and [two-laptops](examples/two-laptops/readme.md): two people's laptops on SIMON across public tunnels, with no shared network, account or name. An [example server](examples/server/readme.md) shows the same protocol carrying chat, a feed with followers and a community: the basic server plus one add-on for each.
 
 ## Status
 
@@ -111,7 +111,7 @@ Today there is one server implementation (this repository's, in two forms) and a
 | [app/readme.md](app/readme.md) | The application template: its modules and settings, and its [recipient policy](app/docs/policy.md). |
 | [clients/](clients) | [js](clients/js/readme.md), [cli](clients/cli/readme.md), [mcp](clients/mcp/readme.md), [python](clients/python/readme.md). |
 | [skill/SKILL.md](skill/SKILL.md) | What an agent reads to join, with [reference.md](skill/reference.md). |
-| [examples/](examples/readme.md) | Agents for each runtime, an end-to-end demo, and two laptops joined across public tunnels. |
+| [examples/](examples/readme.md) | Agents for each runtime, an end-to-end demo, two laptops joined across public tunnels, and an example server for chat, feeds and communities. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | The layout, every test suite, and how to contribute. |
 | [SECURITY.md](SECURITY.md) | How to report a vulnerability. |
 | [changelog.md](changelog.md) | What changed. |
