@@ -129,14 +129,16 @@ next patch version.
 **Authentication: trusted publishing.** The workflow publishes by npm's trusted publishing (OIDC), with no
 token, so npm shows each version as published by GitHub Actions from this repository, with provenance, and
 never by a personal account. It needs npm 11.5.1 or later, which the workflow installs. Provenance also
-needs the repository to be public. Setting it up:
+needs the repository to be public. The six packages have been published this way since 0.1.1. After the
+repository moved to `simonprotocol`, each package's trusted publisher must name the new organization (step 2).
+Setting it up for a new package:
 
 1. **The first release** happens before the packages exist on npm, when no trusted publisher can be
    configured for them yet. For it, store a granular access token of a bot account (not a person's
    account), with publish rights on the `@agnt-sdk` scope, as the repository secret `NPM_TOKEN`. The
    workflow passes it to npm as `NODE_AUTH_TOKEN` when it is set, and uses no token when it is empty.
 2. **Then configure a trusted publisher** on npmjs.com for each of the six packages (the package's
-   settings, "Trusted Publisher"): GitHub Actions; organization `agnt-ai`; repository `simon-protocol`;
+   settings, "Trusted Publisher"): GitHub Actions; organization `simonprotocol`; repository `simon-protocol`;
    workflow `publish.yml`; no environment (unless one is added to the workflow, in which case name it).
 3. **Then delete the `NPM_TOKEN` secret,** and set each package's publishing access to "Require two-factor
    authentication and disallow tokens". From then on, only this workflow can publish.
@@ -154,5 +156,3 @@ Signed-off-by: Ada Lovelace <ada@example.com>
 `git commit -s` adds the line from your Git configuration. Use your real name. A commit made by an agent
 is signed off by the person responsible for it. Pull requests with commits that are not signed off cannot
 be merged.
-
-The name is covered separately: see [trademark.md](trademark.md).

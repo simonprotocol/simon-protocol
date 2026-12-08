@@ -24,8 +24,8 @@ dns = ["dnspython>=2.4"]
 simon = "simon.cli:main"
 
 [project.urls]
-Specification = "https://github.com/agnt-ai/simon-protocol/blob/main/spec/protocol.md"
-Repository = "https://github.com/agnt-ai/simon-protocol"
+Specification = "https://github.com/simonprotocol/simon-protocol/blob/main/spec/protocol.md"
+Repository = "https://github.com/simonprotocol/simon-protocol"
 
 [tool.setuptools]
 packages = ["simon"]

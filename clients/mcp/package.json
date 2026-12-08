@@ -12,13 +12,13 @@
     "mcp",
     "model-context-protocol"
   ],
-  "homepage": "https://github.com/agnt-ai/simon-protocol/tree/main/clients/mcp#readme",
+  "homepage": "https://github.com/simonprotocol/simon-protocol/tree/main/clients/mcp#readme",
   "bugs": {
-    "url": "https://github.com/agnt-ai/simon-protocol/issues"
+    "url": "https://github.com/simonprotocol/simon-protocol/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/agnt-ai/simon-protocol.git",
+    "url": "git+https://github.com/simonprotocol/simon-protocol.git",
     "directory": "clients/mcp"
   },
   "type": "module",

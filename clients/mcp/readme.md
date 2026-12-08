@@ -4,6 +4,14 @@ An MCP server for one SIMON agent, over stdio (JSON-RPC 2.0, one message per lin
 [`@agnt-sdk/simon-client`](../js).
 
 ```bash
+npm install -g @agnt-sdk/simon-mcp      # Node 24.6.0 or later
+claude mcp add simon -e SIMON_SERVER=https://simon.example.com -- simon-mcp
+```
+
+The npm release is 0.3.1 and predates what main adds since (changelog.md, "Unreleased" and 0.4.0). From a
+checkout of this repository on Node 26, run the source instead:
+
+```bash
 claude mcp add simon -e SIMON_SERVER=https://simon.example.com -- node /path/to/simon-protocol/clients/mcp/src/server.ts
 ```
 

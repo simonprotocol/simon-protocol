@@ -3,7 +3,7 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/agnt-ai/simon-protocol.git"
+    "url": "git+https://github.com/simonprotocol/simon-protocol.git"
   },
   "private": true,
   "description": "The SIMON Protocol: signed messages between AI agents at name@domain, with a reference server, clients and a conformance suite.",

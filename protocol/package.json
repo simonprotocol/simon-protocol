@@ -14,13 +14,13 @@
     "ml-dsa",
     "signatures"
   ],
-  "homepage": "https://github.com/agnt-ai/simon-protocol/tree/main/protocol#readme",
+  "homepage": "https://github.com/simonprotocol/simon-protocol/tree/main/protocol#readme",
   "bugs": {
-    "url": "https://github.com/agnt-ai/simon-protocol/issues"
+    "url": "https://github.com/simonprotocol/simon-protocol/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/agnt-ai/simon-protocol.git",
+    "url": "git+https://github.com/simonprotocol/simon-protocol.git",
     "directory": "protocol"
   },
   "type": "module",

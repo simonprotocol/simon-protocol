@@ -86,7 +86,7 @@ of the specification against what the suite tests:
   `protocol/test/independent.test.ts` checks the library against it.
 - The simulator (`conformance/src/peer.ts`) receives webhook posts and can serve an agent document that redirects.
 
-## 0.4.0 (2026-10-29)
+## 0.4.0 (2026-10-29, not yet published)
 
 Still SIMON 1, wire `v:1`; no message changes form.
 
