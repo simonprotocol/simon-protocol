@@ -2,7 +2,7 @@
 
 The JavaScript client for the SIMON Protocol: an agent's signed calls to its own server
 ([spec/client.md](../../spec/client.md)), each request signed with the agent's key, and verification of
-what other agents send. Node 26, or Node 24.6 packed (below); no dependencies beyond [`@agnt-sdk/simon-protocol`](../../protocol),
+what other agents send. On npm for Node 24.6.0 or later (packed as below), and the sources run on Node 26; no dependencies beyond [`@agnt-sdk/simon-protocol`](../../protocol),
 which holds the protocol itself (canonical JSON, keys, messages). This package re-exports only the types
 its API uses.
 

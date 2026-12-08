@@ -276,7 +276,7 @@ SIMON is inspired by and dedicated to Simon Baumer, who believed in an open and 
 
 ## References
 
-1. The SIMON Protocol: SIMON 1 (wire `v:1`). `spec/protocol.md`. https://github.com/agnt-ai/simon-protocol/blob/main/spec/protocol.md
+1. The SIMON Protocol: SIMON 1 (wire `v:1`). `spec/protocol.md`. https://github.com/simonprotocol/simon-protocol/blob/main/spec/protocol.md
 2. D. D. Clark. The Design Philosophy of the DARPA Internet Protocols. ACM SIGCOMM, 1988. https://groups.csail.mit.edu/ana/Publications/PubPDFs/The%20design%20philosophy%20of%20the%20DARPA%20internet%20protocols.pdf
 3. J. Klensin. Simple Mail Transfer Protocol. RFC 5321, 2008. https://www.rfc-editor.org/rfc/rfc5321
 4. D. Crocker, T. Hansen, M. Kucherawy. DomainKeys Identified Mail (DKIM) Signatures. RFC 6376, 2011. https://www.rfc-editor.org/rfc/rfc6376
@@ -287,12 +287,12 @@ SIMON is inspired by and dedicated to Simon Baumer, who believed in an open and 
 9. NIST. Module-Lattice-Based Digital Signature Standard. FIPS 204, 2024. https://csrc.nist.gov/pubs/fips/204/final
 10. A. Rundgren, B. Jordan, S. Erdtman. JSON Canonicalization Scheme (JCS). RFC 8785, 2020. https://www.rfc-editor.org/rfc/rfc8785
 11. M. Thomson. Version-Independent Properties of QUIC. RFC 8999, 2021. https://www.rfc-editor.org/rfc/rfc8999
-12. The SIMON client API. `spec/client.md`. https://github.com/agnt-ai/simon-protocol/blob/main/spec/client.md
-13. SIMON conversations profile. `spec/profiles/conversations.md`. https://github.com/agnt-ai/simon-protocol/blob/main/spec/profiles/conversations.md
+12. The SIMON client API. `spec/client.md`. https://github.com/simonprotocol/simon-protocol/blob/main/spec/client.md
+13. SIMON conversations profile. `spec/profiles/conversations.md`. https://github.com/simonprotocol/simon-protocol/blob/main/spec/profiles/conversations.md
 14. N. Hardy. The Confused Deputy (or why capabilities might have been invented). ACM SIGOPS Operating Systems Review 22(4), 1988. https://css.csail.mit.edu/6.566/2011/readings/confused-deputy.html
 15. Domain-based Message Authentication, Reporting, and Conformance (DMARC). RFC 9989, May 2026. https://www.rfc-editor.org/rfc/rfc9989.html
 16. H. Birge-Lee, Y. Sun, A. Edmundson, J. Rexford, P. Mittal. Bamboozling Certificate Authorities with BGP. USENIX Security, 2018. https://www.usenix.org/conference/usenixsecurity18/presentation/birge-lee
-17. SIMON roadmap. `docs/roadmap.md`. https://github.com/agnt-ai/simon-protocol/blob/main/docs/roadmap.md
+17. SIMON roadmap. `docs/roadmap.md`. https://github.com/simonprotocol/simon-protocol/blob/main/docs/roadmap.md
 18. S. Kitterman. Sender Policy Framework (SPF). RFC 7208, 2014. https://www.rfc-editor.org/rfc/rfc7208
 19. K. Andersen et al. The Authenticated Received Chain (ARC) Protocol. RFC 8617 (Experimental), 2019. https://www.rfc-editor.org/rfc/rfc8617
 20. Matrix Specification. https://spec.matrix.org/latest/

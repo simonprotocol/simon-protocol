@@ -19,11 +19,11 @@ Nobody makes up a name or an address, and nothing needs an account:
 Get these in place, without asking:
 - **Node 26 or later.** Check `which -a node`: an older one may come first on the PATH even when a newer one is installed. nvm, Homebrew or nodejs.org all work. If you use nvm, load it (`. ~/.nvm/nvm.sh`) in each command that runs `node` or `npm`.
 - **cloudflared**, Cloudflare's tunnel client. Homebrew works, or take the official binary from Cloudflare's GitHub releases (`cloudflared-darwin-arm64.tgz` or `-amd64.tgz`) into `~/simon/bin/`. `start.sh` finds it there. Homebrew sometimes refuses every install because of an unrelated third-party tap; if it does, use the binary.
-- **Access to GitHub** (`https://github.com/agnt-ai/simon-protocol`, a public repository), through `git` over HTTPS, SSH or `gh`.
+- **Access to GitHub** (`https://github.com/simonprotocol/simon-protocol`, a public repository), through `git` over HTTPS, SSH or `gh`.
 
 ## Step 2. Clone and build
 
-- Clone the repository `https://github.com/agnt-ai/simon-protocol` into `~/simon/repo` (the branch `main`). If `~/simon/repo` already exists, check out `main` and pull it instead.
+- Clone the repository `https://github.com/simonprotocol/simon-protocol` into `~/simon/repo` (the branch `main`). If `~/simon/repo` already exists, check out `main` and pull it instead.
 - Run `npm ci` in it.
 - Run `npm test -w protocol` and `node --test server/test`. All tests must pass.
 - Run commands one at a time: some permission checks refuse long chains.

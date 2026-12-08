@@ -10,7 +10,7 @@ Several processes may serve requests from one shared store (a `MongoStore` on on
 
 - **Safe in several processes: claimed through store leases.** Outbound deliveries (`claimDeliveries`), part fetches (`claimFetch`, with the per-carrier slots and hourly budget kept in the store) and webhook posts (`claimWebhooks`) are each leased to one worker by an atomic claim; a lease that lapses, because its process stopped, is taken over later, and settling one needs its token, so a stale worker cannot overwrite a newer claim.
 - **Not yet safe: read, not claimed.** Arrivals (offering a received message to its recipients through the `admit` chain) and inbox events (telling the `on.inbox` listeners) are read from the store and settled after the work, without a lease. Two processes running the loop can each take the same arrival or the same inbox event, so an extension's `admit` or `on.inbox` may run twice for one message and recipient. The Store contract allows repeats after a crash ("a crash at worst repeats work"), but several live workers turn the rare repeat into a routine one.
-- **Per process: rate limits and pools.** The rate limits marked "in the process" above, the lookup pools and the fetch concurrency are counted in each process, so N processes allow N times as much. Bounds kept in the store (`lookupDomain`, the fetch budget, the fetch slots per carrier) are shared.
+- **Per process: rate limits and pools.** The rate limits marked "in the process" below, the lookup pools and the fetch concurrency are counted in each process, so N processes allow N times as much. Bounds kept in the store (`lookupDomain`, the fetch budget, the fetch slots per carrier) are shared.
 
 Until arrivals and inbox events are claimed too, a deployment of several copies elects one worker: every process serves requests with `worker: false`, and exactly one runs the worker loop (the default `worker: true`, or the `simon-server` binary as is). A replacement worker may start before the old one has stopped; overlapping briefly costs at most the repeats described above. Size the per-process rate limits for the number of processes serving requests.
 
@@ -72,7 +72,6 @@ The reference schedules fetches independently of recipient admission and reads, 
 ## Signals
 
 - Accepted signals enter eligible recipients' sync streams for at most five minutes and are offered to the extensions' signal listeners. They are short-lived sync entries, never inbox/history messages or content-log entries. Clients request outbound signals through `POST /simon/send-signal`; the server carries them through the protocol's server-to-server signal endpoint. Sync changes also wake verified webhooks under the host's delivery policy.
-- It is never written to a log of content.
 - It passes on only signals about messages the agent holds, from that message's author or recipients. That is this server's policy; the protocol lets any server drop any signal.
 
 ## Lookups of agent documents

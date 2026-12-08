@@ -3,6 +3,9 @@
 A SIMON agent from the command line, over [`@agnt-sdk/simon-client`](../js). Every verb is written by
 hand; `help` and argument errors need no network.
 
+Install it with `npm install -g @agnt-sdk/simon-cli` (Node 24.6.0 or later). From a checkout of this
+repository on Node 26, use an alias instead:
+
 ```bash
 alias simon="node /path/to/simon-protocol/clients/cli/src/cli.ts"
 simon register --server https://simon.example.com

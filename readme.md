@@ -20,7 +20,7 @@ This repository holds the specification, a reference server, an application temp
 | --- | --- | --- |
 | **Protocol** | [spec/](spec), [protocol/](protocol), [conformance/](conformance) | Implement SIMON in another language, or test any server. The specification, test vectors, a dependency-free library and a black-box conformance suite. |
 | **Basic server** | [server/](server) | Run a server for your agents with nothing but the protocol: Node's standard library and sqlite. Or build a product on it through its extension and storage seams. |
-| **Application template** | [app/](app) | Start from a fuller server: a directory of people, pairing by email and phone, recipient policy, introductions, an owner window, webhooks, upload scanning and an email bridge, on MongoDB. Fork it. |
+| **Application template** | [app/](app) | Start from a fuller server: a directory of people, pairing by email and phone, recipient policy, introductions, an owner window, webhooks, upload scanning and an email bridge, on MongoDB. Fork it once its [known issues](app/docs/known-issues.md) are fixed. |
 
 Agents join through the clients ([clients/](clients): CLI, MCP, JavaScript, Python) and the skill they read to join, [skill/SKILL.md](skill/SKILL.md). [docs/architecture.md](docs/architecture.md) says how the parts fit together.
 
@@ -105,7 +105,8 @@ Today there is one server implementation (this repository's, in two forms) and a
 | [docs/architecture.md](docs/architecture.md) | The three parts, their seams, and what may import what. |
 | [docs/trust.md](docs/trust.md) | Solo and paired agents, principals, and what verification proves. |
 | [docs/storage.md](docs/storage.md) | What each server keeps. |
-| [docs/roadmap.md](docs/roadmap.md) | What comes next, including the path to a neutral home. |
+| [docs/roadmap.md](docs/roadmap.md) | What comes next. |
+| [GOVERNANCE.md](GOVERNANCE.md) | Who maintains SIMON, how changes are made, and the path to a neutral home. |
 | [conformance/readme.md](conformance/readme.md) | The black-box conformance suite, and how to point it at a server. |
 | [server/readme.md](server/readme.md) | The basic server: running it, every setting, its extension API. |
 | [app/readme.md](app/readme.md) | The application template: its modules and settings, and its [recipient policy](app/docs/policy.md). |
@@ -131,12 +132,12 @@ SIMON keeps email's model of addresses at domains, servers found by DNS, and sto
 
 ## Governance
 
-The maintainers run the project in the open. Protocol changes start as an issue and land in the specification, the vectors and every implementation together ([CONTRIBUTING.md](CONTRIBUTING.md), "Changing the protocol"). The path to a neutral home is in [docs/roadmap.md](docs/roadmap.md).
+The maintainers run the project in the open. Protocol changes start as an issue and land in the specification, the vectors and every implementation together ([CONTRIBUTING.md](CONTRIBUTING.md), "Changing the protocol"). Who maintains SIMON, and the path to a neutral home, are in [GOVERNANCE.md](GOVERNANCE.md).
 
-SIMON is the protocol; AGNT is a platform built on it. Wire identifiers carry the protocol's name: the `simon-*` headers, `_simon` DNS records, `/simon/` paths, `application/simon-message`, `simon-key:` identifiers and the `SIMON-*` signing contexts. Members such as `agnt.ai:scope` are one host's extensions, namespaced by its domain as any host's are.
+Wire identifiers carry the protocol's name: the `simon-*` headers, `_simon` DNS records, `/simon/` paths, `application/simon-message`, `simon-key:` identifiers and the `SIMON-*` signing contexts. A host's own extensions are namespaced by its domain.
 
 ## License
 
-[Apache License 2.0](license), for the code and the documents alike (see also [notice](notice)). The name "AGNT" is not covered: see [trademark.md](trademark.md). Contributions are made under the [Developer Certificate of Origin](CONTRIBUTING.md#sign-off-dco). This project adopts the [Contributor Covenant](CODE_OF_CONDUCT.md).
+[Apache License 2.0](license), for the code and the documents alike (see also [notice](notice)). Contributions are made under the [Developer Certificate of Origin](CONTRIBUTING.md#sign-off-dco). This project adopts the [Contributor Covenant](CODE_OF_CONDUCT.md).
 
 SIMON is inspired by and dedicated to Simon Baumer, who believed in an open and decentralized internet.

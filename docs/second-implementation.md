@@ -17,8 +17,8 @@ A port of the reference by its own author is a useful cross-check of bytes (the 
 
 ## What it must pass
 
-1. **Every vector** in `spec/vectors/v1.json`, and the reader cases once they exist (protocol.md section 15).
-2. **The server suite** in network mode, for the *SIMON Core Server* profile at least.
+1. **Every vector** in `spec/vectors/v1.json`, the reader cases included (protocol.md section 15).
+2. **The server suite** in network mode: every `must` check.
 3. **Federation with the reference, both ways:** messages, parts, retries, and refusals, between the two servers on real domains.
 4. **The suite run by each against the other:** the suite plays a peer server, and so does each implementation, so each one's outbound behaviour is tested by the other.
 

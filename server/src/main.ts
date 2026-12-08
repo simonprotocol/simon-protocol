@@ -20,7 +20,7 @@ if (command === 'help' || command === '--help' || command === '-h') {
   SIMON_PORT           the port to listen on (default 8080)
   SIMON_DEV=1          development: http and local hosts, a throwaway key
 
-Every setting: https://github.com/agnt-ai/simon-protocol/tree/main/server#readme
+Every setting: https://github.com/simonprotocol/simon-protocol/tree/main/server#readme
 `);
   process.exit(0);
 }

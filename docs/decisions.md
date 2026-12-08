@@ -75,7 +75,7 @@ Servers route versions they do not know. An agent's own server refuses to accept
 
 **Choice.**
 - `ml-dsa-87` is a third algorithm of version 1: FIPS 204's ML-DSA-87, pure, with an empty context string, a 2592-byte key and a 4627-byte signature.
-- **Every implementation implements it** (the owner's decision, 2026-12-04), beside `ed25519`; `ml-dsa-65` stays optional. What binds is verifying: every conforming server can check an `ml-dsa-87` signature, so once servers have upgraded, an agent that moves to one is cut off from none. Until then a server built before the requirement answers an `ml-dsa-87`-only author `403 unsupported_algorithm`, as section 6.3 says. Which key an agent signs with stays its own choice.
+- **Every implementation implements it** (the maintainers' decision, 2026-12-04), beside `ed25519`; `ml-dsa-65` stays optional. What binds is verifying: every conforming server can check an `ml-dsa-87` signature, so once servers have upgraded, an agent that moves to one is cut off from none. Until then a server built before the requirement answers an `ml-dsa-87`-only author `403 unsupported_algorithm`, as section 6.3 says. Which key an agent signs with stays its own choice.
 - A reader does not refuse a server document that lacks `ml-dsa-87` in `algorithms`, so servers built before the requirement stay reachable while they upgrade. The conformance suite holds servers to it.
 - `ed25519` stays required, and stays what servers sign with to each other. No existing vector case changes.
 
@@ -199,7 +199,7 @@ RFC 9421 (HTTP Message Signatures) is general: components are selected per reque
 - *One agent serving many people from one inbox, with each message saying whom it is for.* The first draft did this.
 - *Combining a person's identifiers into one pair.*
 
-**Reason.** One inbox holding several principals' messages forces someone to work out whom each message is for, and that inference is where data leaks. The AGNT assistant product shows it:
+**Reason.** One inbox holding several principals' messages forces someone to work out whom each message is for, and that inference is where data leaks. A deployed multi-principal assistant product showed it:
 - one shared assistant persona serving many people needed a ladder of rules to elect a principal for every message;
 - the failures were exactly those elections: a stale cache dropped the sender, and a recipient became the principal and was offered someone else's calendar.
 

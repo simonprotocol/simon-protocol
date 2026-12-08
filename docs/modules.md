@@ -93,6 +93,6 @@ Every signature is only as good as the author's server's record of when each key
 - **The log** is append-only and public, as Certificate Transparency's logs are (RFC 9162): each entry is an agent document as a server served it, with the time the log saw it. Servers submit a document within an hour of serving it, and monitors check that no key's `added` is more than that hour earlier than the first time any log saw it, and that no revocation moves back. A new key still works at once (protocol.md 4); the log catches backdating, not use.
 - **Servers submit** each new version of each agent document, and receive a signed timestamp they may serve in the document (a registry member, `transparency`).
 - **Readers may require it** for messages that matter: a commitment is accepted only when the key that signed it was logged before the message's `sentAt`.
-- **No vendor runs it alone.** Logs, like CT logs, are run by several independent operators, and a neutral home coordinates them (roadmap.md, "Governance"). IETF KEYTRANS is the work to follow.
+- **No vendor runs it alone.** Logs, like CT logs, are run by several independent operators, and a neutral home coordinates them ([GOVERNANCE.md](../GOVERNANCE.md)). IETF KEYTRANS is the work to follow.
 
 Until logs exist, the core's monotonic history and readers' caches are the defence, and section 12 of the protocol says plainly what a signature does not prove.
