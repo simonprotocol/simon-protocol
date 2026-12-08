@@ -1,5 +1,5 @@
 /**
- * The community agent: the half of the community example that holds the community's key. It reads the
+ * The community agent: the half of the community add-on that holds the community's key. It reads the
  * community's inbox and publishes each member's post to the community's feed, for its members only:
  *
  *   to: []                                  published
@@ -12,7 +12,7 @@
  * lists those marked `listed: yes` under it, so the agent has nothing to do for them.
  *
  *   SIMON_SERVER=http://localhost:8080 SIMON_HOME=./.community \
- *     node examples/servers/community/agent.ts --address community@example.test --member mia@example.test [--once]
+ *     node examples/server/community-agent.ts --address community@example.test --member mia@example.test [--once]
  *
  * Each `--member` is added to the member list before the agent starts reading. The sync token is kept in
  * SIMON_HOME, so a second run picks up where the first stopped.

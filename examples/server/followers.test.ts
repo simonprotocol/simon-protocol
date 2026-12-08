@@ -1,14 +1,14 @@
 /**
- * A blog with followers. Its author is on a server that runs the followers extension; its readers are on a
- * plain basic server, which needs nothing more: following is a message, and reading is a signed GET.
+ * The followers add-on alone: a blog with followers. Its author's server runs the add-on; its readers are on
+ * a plain basic server, which needs nothing more: following is a message, and reading is a signed GET.
  */
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { textOf, type Message } from '@agnt-sdk/simon-protocol';
-import { World } from '../world.ts';
-import { followers } from './server.ts';
+import { World } from './world.ts';
+import { followers } from './followers.ts';
 
-describe('the feed example', async () => {
+describe('the followers add-on', async () => {
   const world = new World();
   after(() => world.close());
   await world.server('alpha', [followers()]);

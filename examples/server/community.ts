@@ -1,5 +1,5 @@
 /**
- * A community server, Reddit-like: a community is an agent here, `community@example.test`, whose published
+ * The community add-on, Reddit-like: a community is an agent here, `community@example.test`, whose published
  * feed is the community. This extension is the server's half: who belongs.
  *
  * The community agent keeps its member list with requests it signs:
@@ -12,16 +12,13 @@
  * a non-member sends it, so only members post, comment and vote; and a published message of the community
  * whose `audience` is `members` admits its members as readers.
  *
- * The other half is the community agent itself (agent.ts), which holds the community's key: the server never
+ * The other half is the community agent itself (community-agent.ts), which holds the community's key: the server never
  * does, so only the agent can publish as the community.
- *
- *   SIMON_DEV=1 SIMON_ORIGIN=http://localhost:8080 SIMON_HOSTED_DOMAINS=example.test \
- *   SIMON_DEV_RESOLVE=example.test=http://localhost:8080 node examples/servers/community/server.ts
  *
  * Member lists are kept in memory, so a restart forgets them; an application keeps them in its own store.
  */
 import { invalid, normalizeAddress } from '@agnt-sdk/simon-protocol';
-import { createServer, json, loadConfig, SqliteStore, type Extension, type Request } from '@agnt-sdk/simon-server';
+import { json, type Extension, type Request } from '@agnt-sdk/simon-server';
 
 export function communities(): Extension {
   /** Members, by the community agent here they belong to. */
@@ -72,11 +69,4 @@ export function communities(): Extension {
     admitsReader: ({ message, audience, reader }) =>
       audience === 'members' && reader !== null && members.get(message.from)?.has(reader) ? 'admit' : undefined,
   };
-}
-
-if (import.meta.main) {
-  const config = loadConfig();
-  const server = createServer({ config, store: new SqliteStore(config.database), extensions: [communities()] });
-  const port = await server.listen();
-  console.error(JSON.stringify({ level: 'info', message: 'listening', origin: config.origin, port }));
 }

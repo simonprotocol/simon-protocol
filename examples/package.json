@@ -14,7 +14,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "test": "node --test servers/"
+    "test": "node --test server/"
   },
   "dependencies": {
     "@agnt-sdk/simon-protocol": "0.4.0",

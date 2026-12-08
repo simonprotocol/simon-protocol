@@ -1,5 +1,5 @@
 /**
- * The three example servers' tests run whole federations in one process, on the basic server's fake network,
+ * The example server's tests run whole federations in one process, on the basic server's fake network,
  * DNS and clock (`@agnt-sdk/simon-server/testing`). Agents are the real JavaScript client.
  *
  *   const world = new World();

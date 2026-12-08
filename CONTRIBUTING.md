@@ -45,7 +45,7 @@ Every test passes; the counts below are those of release 0.3.0.
 | CLI | `npm test -w clients/cli` | 20 | The CLI as a process |
 | MCP server | `npm test -w clients/mcp` | 13 | The MCP server as a process, over stdio |
 | MongoDB store | `npm test -w store-mongo` | 110 | The Store contract and the store's own races, on an in-memory MongoDB |
-| Example servers | `npm test -w examples` | 12 | The chat, feed and community servers in `examples/servers`, each a federation on the fake network |
+| Example server | `npm test -w examples` | 14 | The block list, followers and community add-ons in `examples/server`, each alone and all on one server, on the fake network |
 | Specification | `npm run test:spec` | 6 | The published vectors validated against the JSON schemas in `spec/schemas` |
 | Two-laptops viewer | `node --test examples/two-laptops/viewer` | 1 | The viewer against a database the basic server wrote. Not part of `npm run check` |
 | Python client | `cd clients/python && python3 -I -m unittest` | 137 | Every vector, the units and the client. Run it twice: with the standard library only (one test skips), and with `cryptography` installed |

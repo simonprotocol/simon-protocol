@@ -1,6 +1,6 @@
 /**
- * A feed server, for a blog or a timeline: the basic server, which already serves published messages,
- * feeds and the relations listed under them, plus followers.
+ * The followers add-on, for a blog or a timeline. The basic server already serves published messages, feeds
+ * and the relations listed under them; this adds followers.
  *
  * An agent follows feeds by sending their author a message with the `follow` header, naming them, and stops
  * with `unfollow` (registry, headers). This server records both for its own agents, and admits a follower to
@@ -12,13 +12,10 @@
  * Every follow is admitted at once, as on an open account. An author who approves each follower would hold
  * the follow and admit it later, through a route of its own.
  *
- *   SIMON_DEV=1 SIMON_ORIGIN=http://localhost:8080 SIMON_HOSTED_DOMAINS=example.test \
- *   SIMON_DEV_RESOLVE=example.test=http://localhost:8080 node examples/servers/feed/server.ts
- *
  * Follows are kept in memory, so a restart forgets them; an application keeps them in its own store.
  */
 import { header, isHeaderName, VERSION, type Message } from '@agnt-sdk/simon-protocol';
-import { createServer, loadConfig, SqliteStore, type Extension } from '@agnt-sdk/simon-server';
+import type { Extension } from '@agnt-sdk/simon-server';
 
 /** The feed names a header lists, comma separated; names outside the header-name grammar are ignored. */
 const feedsIn = (value: string | null) => (value ?? '').split(',').filter(isHeaderName);
@@ -53,11 +50,4 @@ export function followers(): Extension {
       return postFeeds.length === 0 || postFeeds.some(f => feeds.has(f)) ? 'admit' : undefined;
     },
   };
-}
-
-if (import.meta.main) {
-  const config = loadConfig();
-  const server = createServer({ config, store: new SqliteStore(config.database), extensions: [followers()] });
-  const port = await server.listen();
-  console.error(JSON.stringify({ level: 'info', message: 'listening', origin: config.origin, port }));
 }

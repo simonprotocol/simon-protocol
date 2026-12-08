@@ -1,14 +1,14 @@
 /**
- * Chat on two servers that run the block list: a one-to-one exchange, a group of three with a reply in its
+ * The block list add-on alone, on two servers: a one-to-one exchange, a group of three with a reply in its
  * thread and a reaction, and a blocked sender whose message never reaches the agent that blocked it.
  */
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { header, textOf } from '@agnt-sdk/simon-protocol';
-import { inbox, texts, World } from '../world.ts';
-import { blockList } from './server.ts';
+import { inbox, texts, World } from './world.ts';
+import { blockList } from './blocks.ts';
 
-describe('the chat example', async () => {
+describe('the block list add-on', async () => {
   const world = new World();
   after(() => world.close());
   await world.server('alpha', [blockList()]);

@@ -1,16 +1,16 @@
 /**
- * A community on a server that runs the communities extension, with one member there and one on a plain
- * basic server elsewhere, an outsider, and the community agent republishing members' posts.
+ * The community add-on alone, with its agent: one member on the community's server and one on a plain basic
+ * server elsewhere, an outsider, and the community agent republishing members' posts.
  */
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { carriedMessages, header, messageId, textOf, type Message } from '@agnt-sdk/simon-protocol';
 import { verifyAuthor } from '@agnt-sdk/simon-client';
-import { texts, World } from '../world.ts';
-import { FEED, republish } from './agent.ts';
-import { communities } from './server.ts';
+import { texts, World } from './world.ts';
+import { FEED, republish } from './community-agent.ts';
+import { communities } from './community.ts';
 
-describe('the community example', async () => {
+describe('the community add-on', async () => {
   const world = new World();
   after(() => world.close());
   await world.server('alpha', [communities()]);
