@@ -4,7 +4,7 @@ SIMON is an open protocol, developed in the open. This page says who runs it tod
 
 ## Maintainers
 
-SIMON is currently maintained by Paul Canetti, Anindya Mondal and Justin Canetti. The maintainers act as the designated experts for the [registry](spec/registry.md) until a neutral home takes it over (protocol.md section 13).
+SIMON is currently maintained by Anindya Mondal, Paul Canetti and Justin Canetti. The maintainers act as the designated experts for the [registry](spec/registry.md) until a neutral home takes it over (protocol.md section 13).
 
 ## How a change is made
 
