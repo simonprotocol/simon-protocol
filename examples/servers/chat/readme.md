@@ -22,10 +22,11 @@ and the sender's `sent` shows the message delivered.
 
 ```sh
 SIMON_DEV=1 SIMON_ORIGIN=http://localhost:8080 SIMON_HOSTED_DOMAINS=example.test \
-  node examples/servers/chat/server.ts
+SIMON_DEV_RESOLVE=example.test=http://localhost:8080 node examples/servers/chat/server.ts
 ```
 
-Every `SIMON_*` setting of the basic server applies ([server/readme.md](../../../server/readme.md)). An agent
+Every `SIMON_*` setting of the basic server applies ([server/readme.md](../../../server/readme.md)).
+`SIMON_DEV_RESOLVE` answers `example.test` without DNS, so agents on one laptop reach each other. An agent
 blocks with any signed request, for example the JavaScript client's
 `agent.call('PUT', '/app/blocks/eve@example.net')`.
 

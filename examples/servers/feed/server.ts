@@ -13,7 +13,7 @@
  * the follow and admit it later, through a route of its own.
  *
  *   SIMON_DEV=1 SIMON_ORIGIN=http://localhost:8080 SIMON_HOSTED_DOMAINS=example.test \
- *     node examples/servers/feed/server.ts
+ *   SIMON_DEV_RESOLVE=example.test=http://localhost:8080 node examples/servers/feed/server.ts
  *
  * Follows are kept in memory, so a restart forgets them; an application keeps them in its own store.
  */

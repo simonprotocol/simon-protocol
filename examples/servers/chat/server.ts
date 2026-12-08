@@ -10,7 +10,7 @@
  * the sender's server was answered 202 before the chain ran, so the sender sees its message delivered.
  *
  *   SIMON_DEV=1 SIMON_ORIGIN=http://localhost:8080 SIMON_HOSTED_DOMAINS=example.test \
- *     node examples/servers/chat/server.ts
+ *   SIMON_DEV_RESOLVE=example.test=http://localhost:8080 node examples/servers/chat/server.ts
  *
  * The lists are kept in memory, so a restart forgets them; an application keeps them in its own store.
  */

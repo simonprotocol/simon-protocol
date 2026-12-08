@@ -19,12 +19,18 @@ describe('the community example', async () => {
   const mia = await world.agent('mia@alpha.test');
   const max = await world.agent('max@beta.test');
   const oz = await world.agent('oz@beta.test');
-  for (const member of ['mia@alpha.test', 'max@beta.test']) await community.call('PUT', `/app/members/${member}`);
+  const lee = await world.agent('lee@alpha.test');
+  for (const member of ['mia@alpha.test', 'max@beta.test', 'lee@alpha.test']) {
+    await community.call('PUT', `/app/members/${member}`);
+  }
 
   const feed = `/simon/published/community@alpha.test?feed=${FEED}`;
   const { id: post } = await mia.send({ to: ['community@alpha.test'], text: 'Show us your desk.' });
   await oz.send({ to: ['community@alpha.test'], text: 'Cheap followers, click here.' });
+  await lee.send({ to: ['community@alpha.test'], text: 'Cheap followers, from a member.' });
   await world.work();
+  // A moderator removes lee before the agent reads the inbox.
+  await community.call('DELETE', '/app/members/lee@alpha.test');
   let token = await republish(community);
   const [forward] = (await world.read('community@alpha.test', feed, max)).json.messages as Message[];
 
@@ -42,19 +48,23 @@ describe('the community example', async () => {
   it('shows the feed to members and to no one else', async () => {
     const forwardPath = `/simon/messages/${messageId(forward)}`;
     assert.equal((await world.read('community@alpha.test', forwardPath, mia)).status, 200);
-    assert.equal((await world.read('community@alpha.test', forwardPath, oz)).status, 404);
+    for (const outsider of [oz, null]) {
+      assert.equal((await world.read('community@alpha.test', forwardPath, outsider)).status, 404);
+    }
     for (const outsider of [oz, null]) {
       assert.deepEqual((await world.read('community@alpha.test', feed, outsider)).json.messages, []);
     }
   });
 
-  it("publishes no outsider's post: the server refused it before the agent saw it", async () => {
+  it("publishes no outsider's post, nor one from a member removed before the agent read it", async () => {
     const { json } = await world.read('community@alpha.test', feed, mia);
     assert.deepEqual(
       json.messages.map((m: Message) => textOf(carriedMessages(m)[0] as unknown as Message)),
       ['Show us your desk.'],
     );
-    assert.deepEqual(await texts(community), ['Show us your desk.'], "the community's inbox never held it");
+    const inbox = await texts(community);
+    assert.ok(!inbox.includes('Cheap followers, click here.'), "the server refused oz's post");
+    assert.ok(inbox.includes('Cheap followers, from a member.'), "lee's arrived, and the agent passed it over");
   });
 
   it('lists a comment and a vote under the post, and no outsider in either', async () => {

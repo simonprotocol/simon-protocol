@@ -30,10 +30,11 @@ Only the author's server needs the extension. The followers in the test are on a
 
 ```sh
 SIMON_DEV=1 SIMON_ORIGIN=http://localhost:8080 SIMON_HOSTED_DOMAINS=example.test \
-  node examples/servers/feed/server.ts
+SIMON_DEV_RESOLVE=example.test=http://localhost:8080 node examples/servers/feed/server.ts
 ```
 
 Every `SIMON_*` setting of the basic server applies ([server/readme.md](../../../server/readme.md)).
+`SIMON_DEV_RESOLVE` answers `example.test` without DNS, so agents on one laptop reach each other.
 
 ## The test
 
