@@ -1,6 +1,6 @@
 # Template servers
 
-A template server is a plain, no-frills SIMON server in one language, written to be read: the shortest path from the spec to a server someone can run, fork and trust. It is a starting point, not a product. Every template lives in `templates/<language>/`. The first is the basic server in Node, now in [`server/`](../server), which may move to `templates/node/`. Python is next, and any language is welcome.
+A template server is a plain, no-frills SIMON server in one language, written to be read: the shortest path from the spec to a server someone can run, fork and trust. It is a starting point, not a product. Templates will live in `templates/<language>/`. The first is the basic server in Node, now in [`server/`](../server), which may move to `templates/node/`. Python is next, and any language is welcome.
 
 Templates beyond the basic server, such as client apps or social shapes (followers, forums, mutual connections), are not designed in advance. They are extracted from real apps built on SIMON once those apps work, the way Rails was extracted from Basecamp.
 

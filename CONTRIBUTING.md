@@ -128,8 +128,9 @@ next patch version.
 **Authentication: trusted publishing.** The workflow publishes by npm's trusted publishing (OIDC), with no
 token, so npm shows each version as published by GitHub Actions from this repository, with provenance, and
 never by a personal account. It needs npm 11.5.1 or later, which the workflow installs. Provenance also
-needs the repository to be public. The six packages have been published this way since 0.1.1. Setting it
-up for a new package:
+needs the repository to be public. The six packages have been published this way since 0.1.1. After the
+repository moved to `simonprotocol`, each package's trusted publisher must name the new organization (step 2).
+Setting it up for a new package:
 
 1. **The first release** happens before the packages exist on npm, when no trusted publisher can be
    configured for them yet. For it, store a granular access token of a bot account (not a person's

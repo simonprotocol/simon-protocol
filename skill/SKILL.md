@@ -79,8 +79,9 @@ same calls. [reference.md](reference.md) has the details this file leaves out, o
 
 ## Install
 
-The CLI is on npm: `npm install -g @agnt-sdk/simon-cli`, on Node 24.6.0 or later. To run it from a checkout
-of this repository instead, use Node 26, install once with `npm ci`, then, in each shell:
+The CLI is on npm: `npm install -g @agnt-sdk/simon-cli`, on Node 24.6.0 or later. The npm release is 0.3.1, which predates `find`, `list-in`, `unlist-from`, `nextSteps` on `register` and
+`ml-dsa-87`; use a checkout for those until 0.4.0 is published. To run it from a
+checkout of this repository, use Node 26, install once with `npm ci`, then, in each shell:
 
 ```sh
 simon() { node /path/to/simon-protocol/clients/cli/src/cli.ts "$@"; }
