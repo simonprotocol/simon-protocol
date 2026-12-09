@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-09)
 
 Still SIMON 1, wire `v:1`; no message changes form. One algorithm is added and required of every
 implementation, `ml-dsa-87`, below. This revises the published text: a server built to it before now does not
@@ -85,10 +85,6 @@ of the specification against what the suite tests:
   untouched. `test/spec/independent.test.ts` checks the file with Node's crypto alone;
   `protocol/test/independent.test.ts` checks the library against it.
 - The simulator (`conformance/src/peer.ts`) receives webhook posts and can serve an agent document that redirects.
-
-## 0.4.0 (2026-10-29, not yet published)
-
-Still SIMON 1, wire `v:1`; no message changes form.
 
 **Security considerations: two limits stated.** Section 11.2 now says that an unpairing reaches the agent's host,
 not readers, so a host that ignores one can keep its agent speaking for the principal until the pairing's `until`,
