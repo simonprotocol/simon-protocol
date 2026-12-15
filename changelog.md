@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.1 (2026-12-15)
+
+Still SIMON 1, wire `v:1`; no message, route or server change.
+
+**`simon-store-mongo`: a message's journal fits DocumentDB's index key.** `core.messages` indexed `pendingRows`, the
+delivery and arrival rows a message holds until they are copied out, so the rows themselves were an index key. A
+delivery's hints may carry an ML-DSA-87 key and signature, so on DocumentDB, which bounds an index key at 2048 bytes,
+a send by an ML-DSA-87 agent failed (`key too large to index`). A journalled message now carries `journal: true`,
+written and cleared with its rows, and is found by an index on that flag. At startup, where an earlier version's
+`pendingRows_1` index is there, the journals it left are flagged and the index is dropped, as 0.4.0 drops
+`keys.key_1`. A rollback to 0.4.0 or earlier rebuilds `pendingRows_1`, and on DocumentDB that build fails while a
+message journals an ML-DSA-87 hint.
+- The concurrent-writers sync test in the Store contract says, when it fails, where each missed entry is and where
+  the reader was, so a skip is told from a reader that stopped short or from one position handed out twice.
+
 ## 0.4.0 (2026-12-09)
 
 Still SIMON 1, wire `v:1`; no message changes form. One algorithm is added and required of every

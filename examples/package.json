@@ -17,8 +17,8 @@
     "test": "node --test server/"
   },
   "dependencies": {
-    "@agnt-sdk/simon-protocol": "0.4.0",
-    "@agnt-sdk/simon-client": "0.4.0",
-    "@agnt-sdk/simon-server": "0.4.0"
+    "@agnt-sdk/simon-protocol": "0.4.1",
+    "@agnt-sdk/simon-client": "0.4.1",
+    "@agnt-sdk/simon-server": "0.4.1"
   }
 }
