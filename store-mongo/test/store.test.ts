@@ -6,9 +6,9 @@
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { sha256Hex, VERSION } from '@agnt-sdk/simon-protocol';
-import type { StoredMessage } from '@agnt-sdk/simon-server';
+import type { Delivery, StoredMessage } from '@agnt-sdk/simon-server';
 import { storeContract, retractionCapacityContract } from '@agnt-sdk/simon-server/contract';
-import type { Collection, Db, Document } from 'mongodb';
+import { BSON, type Collection, type Db, type Document } from 'mongodb';
 import { MongoStore } from '../src/mongo-store.ts';
 import { freshDb, stopMongo } from '../src/testing.ts';
 
@@ -257,6 +257,127 @@ describe('MongoStore keys within DocumentDB bounds', () => {
     assert.equal(await store.mark('nonce', long, '2026-12-04T00:10:00Z', '2026-12-04T00:00:00Z'), true);
     assert.equal(await store.marked('nonce', `sha256:${sha256Hex(long)}`, '2026-12-04T00:01:00Z'), false);
     assert.equal(await store.marked('nonce', long, '2026-12-04T00:01:00Z'), true);
+    await store.close();
+  });
+});
+
+describe('MongoStore journals within DocumentDB bounds', () => {
+  // A delivery's hints may carry an ML-DSA-87 key and signature; while its message journals it, the rows sit in
+  // the message, and no index on core.messages may take them as its key (DocumentDB's bound is 2048 bytes).
+  const long = `ml-dsa-87:${'A'.repeat(3456)}`;
+  const delivery = (id: string): Delivery => ({
+    id,
+    domain: 'b.test',
+    recipients: ['bob@b.test'],
+    hints: { 'bob@b.test': { key: long, sig: 'S'.repeat(6200) } } as never,
+    server: null,
+    status: 'pending',
+    reason: null,
+    attempts: 0,
+    nextAttemptAt: T,
+    createdAt: T,
+    deadline: '2099-01-01T00:00:00.000Z',
+  });
+  const lease = { token: 'l1', until: '2026-10-15T00:01:00.000Z' };
+
+  /** A database whose first `core.deliveries` insert fails: the process stopped with the journal written. */
+  function stopping(db: Db): Db {
+    let stop = true;
+    return new Proxy(db, {
+      get(target, name: keyof Db) {
+        if (name !== 'collection') return Reflect.get(target, name);
+        return (n: string, ...rest: []) => {
+          const c = target.collection(n, ...rest);
+          if (n !== 'core.deliveries') return c;
+          return new Proxy(c, {
+            get(t, m: keyof Collection) {
+              if (m === 'insertOne' && stop)
+                return async () => {
+                  stop = false;
+                  throw new Error('the process stopped');
+                };
+              const v = t[m];
+              return typeof v === 'function' ? v.bind(t) : v;
+            },
+          });
+        };
+      },
+    });
+  }
+
+  /** A message left journalled: its deliveries written into it, never copied out. */
+  async function journalled(db: Db, n: number) {
+    const store = await new MongoStore(stopping(db)).init();
+    await assert.rejects(store.putMessage(message(n), { deliveries: [delivery(message(n).id)] }), /stopped/);
+    return db.collection('core.messages');
+  }
+
+  /** The value an index on `path` takes from `doc`, as BSON bytes. */
+  const keyBytes = (doc: Document, path: string) => {
+    const value = path
+      .split('.')
+      .reduce<unknown>((v, p) => (Array.isArray(v) ? v.map(e => e?.[p]) : (v as Document | undefined)?.[p]), doc);
+    return BSON.calculateObjectSize({ k: value ?? null });
+  };
+
+  it('indexes a journalled message by a flag, never by rows that may hold an ML-DSA-87 hint', async () => {
+    const db = await freshDb();
+    const messages = await journalled(db, 1);
+    const doc = (await messages.findOne({ _id: message(1).id as never }))!;
+    assert.ok(doc.pendingRows, 'the journal is kept');
+    for (const index of await messages.indexes())
+      for (const path of Object.keys(index.key))
+        assert.ok(keyBytes(doc, path) < 2048, `${index.name} takes a ${keyBytes(doc, path)}-byte key`);
+    assert.equal(doc.journal, true, 'and flagged');
+    // A later call finds the journal by its flag and copies it out.
+    const store = await new MongoStore(db).init();
+    assert.deepEqual(
+      (await store.claimDeliveries(T, 10, [], lease)).map(d => d.id),
+      [message(1).id],
+    );
+    const copied = (await messages.findOne({ _id: message(1).id as never }))!;
+    assert.ok(!('pendingRows' in copied) && !('journal' in copied), 'copied, the journal and its flag go');
+    await store.putMessage(message(2), { deliveries: [delivery(message(2).id)] });
+    assert.ok(!('journal' in (await messages.findOne({ _id: message(2).id as never }))!), 'a copied journal');
+    // A repeat journals its own rows in the message it repeats, flagged as well.
+    await store.putMessage(message(3));
+    await assert.rejects(
+      (await new MongoStore(stopping(db)).init()).putMessage(message(3), { deliveries: [delivery(message(3).id)] }),
+      /stopped/,
+    );
+    assert.equal((await messages.findOne({ _id: message(3).id as never }))!.journal, true, 'a repeat flags its rows');
+    assert.deepEqual(
+      (await store.claimDeliveries(T, 10, [], lease)).map(d => d.id).sort(),
+      [message(2).id, message(3).id],
+      "the copied delivery, and the repeat's",
+    );
+    await store.close();
+  });
+
+  it("moves an older store's index on journal rows to the flag, and still copies what it left", async () => {
+    const db = await freshDb();
+    const messages = await journalled(db, 1);
+    // As an earlier version left it: no flag, and its index on the rows themselves.
+    await messages.updateOne({ _id: message(1).id as never }, { $unset: { journal: '' } });
+    await messages.createIndex({ pendingRows: 1 }, { partialFilterExpression: { pendingRows: { $exists: true } } });
+    const store = await new MongoStore(db).init();
+    const names = (await messages.indexes()).map(i => i.name);
+    assert.ok(!names.includes('pendingRows_1') && names.includes('journal_1'), names.join(' '));
+    assert.deepEqual(
+      (await store.claimDeliveries(T, 10, [], lease)).map(d => d.id),
+      [message(1).id],
+    );
+    await new MongoStore(db).init();
+    await store.close();
+  });
+
+  it('drops a flag whose journal an earlier version copied and cleared after a rollback', async () => {
+    const db = await freshDb();
+    const messages = await journalled(db, 1);
+    await messages.updateOne({ _id: message(1).id as never }, { $unset: { pendingRows: '' } });
+    const store = await new MongoStore(db).init();
+    await store.claimDeliveries(T, 10, [], lease);
+    assert.equal(await messages.countDocuments({ journal: { $exists: true } }), 0);
     await store.close();
   });
 });
