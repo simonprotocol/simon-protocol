@@ -761,31 +761,53 @@ export function storeContract(name: string, make: () => Store | Promise<Store>) 
         const ms = Array.from({ length: 120 }, () => message('ada@a.test', ['bob@b.test']));
         for (const m of ms) await store.putMessage(m);
         const seen = new Set<string>();
+        // Each page the reader took, and when each write finished, by the reader's page count: what a failure says.
+        const pages: [after: number, cursor: number][] = [];
+        const written = new Map<string, number>();
         let writing = true;
         const reader = (async () => {
           for (let cursor = 0; ; ) {
             const last = !writing;
             const page = await store.sync('bob@b.test', cursor, 7, at());
             for (const e of page.messages) seen.add(e.id);
+            pages.push([cursor, page.cursor]);
             cursor = page.cursor;
             if (last && !page.more) return;
           }
         })();
         await Promise.all(
-          ms.map((m, i) =>
-            i % 3
-              ? store.addToInbox('bob@b.test', m.id, at())
-              : store.holdSignal(
-                  'bob@b.test',
-                  { type: 'typing', from: 'ada@a.test', about: m.id, at: at() },
-                  at(1),
-                  at(),
-                ),
-          ),
+          ms.map(async (m, i) => {
+            if (i % 3 === 0)
+              return store.holdSignal(
+                'bob@b.test',
+                { type: 'typing', from: 'ada@a.test', about: m.id, at: at() },
+                at(1),
+                at(),
+              );
+            await store.addToInbox('bob@b.test', m.id, at());
+            written.set(m.id, pages.length);
+          }),
         );
         writing = false;
         await reader;
-        assert.equal(seen.size, ms.filter((_, i) => i % 3).length);
+        const expected = ms.filter((_, i) => i % 3);
+        if (seen.size !== expected.length) {
+          // Tell a skip (an entry below where the reader already was once written) from a reader stopped short
+          // (an entry above its last cursor) and from two entries holding one position.
+          const all = (await store.sync('bob@b.test', 0, 1000, at())).messages;
+          const missed = expected
+            .filter(m => !seen.has(m.id))
+            .map(m => {
+              const cursor = all.find(e => e.id === m.id)?.cursor;
+              return { cursor, readerAtWrite: pages[(written.get(m.id) ?? 0) - 1]?.[1] ?? 0 };
+            });
+          const cursors = all.map(e => e.cursor);
+          assert.fail(
+            `saw ${seen.size} of ${expected.length}; missed ${JSON.stringify(missed)}; ` +
+              `reader's last cursor ${pages.at(-1)?.[1]} after ${pages.length} pages; ` +
+              `${cursors.length - new Set(cursors).size} repeated positions`,
+          );
+        }
       });
     });
 
