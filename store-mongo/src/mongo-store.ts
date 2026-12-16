@@ -108,6 +108,11 @@ interface MessageDoc {
   /** Rows stored with the message and not yet copied out to their collections. */
   rows?: { deliveries: DeliveryDoc[]; arrivals: ArrivalDoc[] };
   pendingRows?: Record<string, { deliveries: DeliveryDoc[]; arrivals: ArrivalDoc[] }>;
+  /**
+   * Present exactly while `pendingRows` is, and indexed in its place: the rows hold delivery hints, which may
+   * carry an ML-DSA key and signature, longer than DocumentDB lets one index key be.
+   */
+  journal?: true;
   retractions?: { owner: string; target: string; author: string; retraction: string }[];
 }
 /** What telling who holds a part needs of a message that names it. */
@@ -255,6 +260,11 @@ const scoped = (scope: string, id: string) =>
     : key(scope, id);
 /** `keys` with the ids the unique index holds, to write together. */
 const withKeyIds = (keys: AgentKey[]) => ({ keys, keyIds: keys.map(k => sha256Hex(k.key)) });
+/**
+ * A message whose journal is empty, or gone while its flag stayed (an earlier version, after a rollback, copies
+ * and clears the rows alone): its flag may go.
+ */
+const noJournal = { $or: [{ pendingRows: {} }, { pendingRows: { $exists: false } }] };
 /** Inbox entries naming one part read for one holder, at most (heldFor). */
 const HELD_ENTRIES = 1000;
 /** Rows of each child collection examined for a missing message per sweep, resuming where the last stopped. */
@@ -415,6 +425,15 @@ export class MongoStore implements Store {
     await this.#retryBuild(() => collection.createIndex(keys, options));
   }
 
+  /** One index gone, dropped or found dropped (another process may drop it first). */
+  async #dropIndex(collection: Collection<never>, name: string) {
+    await this.#retryBuild(async () => {
+      if ((await collection.indexes()).some(i => i.name === name)) await collection.dropIndex(name);
+    }).catch((e: unknown) => {
+      if (!(e instanceof MongoServerError && (e.codeName === 'IndexNotFound' || e.code === 27))) throw e;
+    });
+  }
+
   /** An index change, tried again after a jittered wait while another build holds its collection. */
   async #retryBuild(change: () => Promise<unknown>) {
     const { attempts, delayMs, maxDelayMs } = this.#indexBuilds;
@@ -444,7 +463,7 @@ export class MongoStore implements Store {
       [this.#messages, { carrier: 1, 'parts.sha256': 1 }],
       [this.#messages, { expires: 1 }],
       [this.#messages, { rows: 1 }, { partialFilterExpression: { rows: { $exists: true } } }],
-      [this.#messages, { pendingRows: 1 }, { partialFilterExpression: { pendingRows: { $exists: true } } }],
+      [this.#messages, { journal: 1 }, { partialFilterExpression: { journal: { $exists: true } } }],
       [this.#messages, { from: 1, cursor: -1 }, { partialFilterExpression: { public: true } }],
       [this.#messages, { from: 1, to: 1 }],
       [this.#messages, { inReplyTo: 1 }],
@@ -501,11 +520,18 @@ export class MongoStore implements Store {
         );
       throw e;
     }
-    await this.#retryBuild(async () => {
-      if ((await this.#agents.indexes()).some(i => i.name === 'keys.key_1')) await this.#agents.dropIndex('keys.key_1');
-    }).catch((e: unknown) => {
-      if (!(e instanceof MongoServerError && (e.codeName === 'IndexNotFound' || e.code === 27))) throw e;
-    });
+    await this.#dropIndex(this.#agents as never, 'keys.key_1');
+    // Journals an earlier version left are marked by the flag now indexed in place of the rows themselves, found
+    // by the earlier version's index on the rows, which then goes: on DocumentDB an ML-DSA delivery hint makes
+    // that index refuse the message. The index is there only where an earlier version ran, so a return after a
+    // rollback marks what that version left as well.
+    if ((await this.#messages.indexes()).some(i => i.name === 'pendingRows_1')) {
+      await this.#messages.updateMany(
+        { pendingRows: { $exists: true }, journal: { $exists: false } },
+        { $set: { journal: true } },
+      );
+      await this.#dropIndex(this.#messages as never, 'pendingRows_1');
+    }
     for await (const e of this.#inbox.find({ taken: { $exists: false } }))
       await this.#inbox.updateOne({ _id: e._id, taken: { $exists: false } }, { $set: { taken: receivedAt(e) } });
     // Entries an earlier version wrote learn their message's file hashes, a batch of messages at a time.
@@ -1135,6 +1161,7 @@ export class MongoStore implements Store {
             taken: '',
             rows: '',
             pendingRows: '',
+            journal: '',
             settled: '',
             json: '',
             claims: '',
@@ -1273,6 +1300,7 @@ export class MongoStore implements Store {
       kept: !rows.arrivals,
       written: !rows.arrivals,
       pendingRows,
+      journal: true,
       retractions: this.#retractionsOf(m),
       ...(!rows.arrivals ? { taken: date(m.receivedAt) } : {}),
     };
@@ -1286,7 +1314,7 @@ export class MongoStore implements Store {
       // Each batch is removed independently; a racing repeat cannot erase another writer's journal.
       const held = await this.#messages.findOneAndUpdate(
         { _id: m.id },
-        { $set: { [`pendingRows.${batch}`]: { deliveries, arrivals } }, $inc: { revision: 1 } },
+        { $set: { [`pendingRows.${batch}`]: { deliveries, arrivals }, journal: true }, $inc: { revision: 1 } },
         { returnDocument: 'after' },
       );
       if (!held) return this.putMessage(m, rows);
@@ -1330,15 +1358,15 @@ export class MongoStore implements Store {
       { $unset: { [`pendingRows.${batch}`]: '' }, $inc: { revision: 1 } },
     );
     await this.#messages.updateOne(
-      { _id: id, generation: generation ?? { $exists: false }, pendingRows: {} },
-      { $unset: { pendingRows: '' } },
+      { _id: id, generation: generation ?? { $exists: false }, ...noJournal },
+      { $unset: { pendingRows: '', journal: '' } },
     );
   }
 
   async #recover() {
     await this.#recoverRetractions();
     for (const doc of await this.#messages
-      .find({ $or: [{ rows: { $exists: true } }, { pendingRows: { $exists: true } }] })
+      .find({ $or: [{ rows: { $exists: true } }, { journal: { $exists: true } }] })
       .limit(100)
       .toArray()) {
       if (doc.rows) {
@@ -1352,8 +1380,8 @@ export class MongoStore implements Store {
       for (const [batch, rows] of Object.entries(doc.pendingRows ?? {}))
         await this.#copyBatch(doc._id, batch, rows.deliveries, rows.arrivals, doc.generation);
       await this.#messages.updateOne(
-        { _id: doc._id, generation: doc.generation ?? { $exists: false }, pendingRows: {} },
-        { $unset: { pendingRows: '' } },
+        { _id: doc._id, generation: doc.generation ?? { $exists: false }, ...noJournal },
+        { $unset: { pendingRows: '', journal: '' } },
       );
     }
   }
